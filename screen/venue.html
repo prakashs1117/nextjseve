@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Attendee Feed &amp; Approval - Merck KGAA</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1313ec",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101022",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-[#0d0d1b] dark:text-white min-h-screen">
+<div class="relative flex h-auto min-h-screen w-full flex-col max-w-[430px] mx-auto bg-background-light dark:bg-background-dark shadow-2xl overflow-x-hidden">
+<!-- TopAppBar -->
+<div class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md">
+<div class="flex items-center p-4 pb-2 justify-between">
+<div class="flex size-12 shrink-0 items-center">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-9 border-2 border-primary/20" data-alt="Attendee profile picture" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBbg8EkPUP0sy5GTZdT1YoSEExgsq8F3VUkMIx6gvy3ejzu_PGcdfeszqcWXPMqt8HpnzBecr8L3ue5_0Q5b6ffloL77UhFtkXmuhrqRljO5TQp2p3rWhGbyL6OlVh27SAelT74-Ow9pRDr5eYaiDiWnuHfQvO3DN0ULy-GxWguOejz69Ysd8Pd3zhJ-uVrAb4lMr7T0Na0jcB4kzTTsnk9ZEaeoHiBvxX1oSOCwgokYq8yMYspMbc2I8zw8AYBp_ZSrRsWLxE-sqY");'></div>
+</div>
+<h2 class="text-[#0d0d1b] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Event Feed</h2>
+<div class="flex w-12 items-center justify-end">
+<button class="flex cursor-pointer items-center justify-center rounded-lg h-10 w-10 bg-transparent text-[#0d0d1b] dark:text-white">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</div>
+<!-- Tabs -->
+<div class="pb-1">
+<div class="flex border-b border-[#cfcfe7] dark:border-white/10 px-4 justify-between">
+<a class="flex flex-col items-center justify-center border-b-[3px] border-primary text-primary pb-[13px] pt-4 flex-1" href="#">
+<p class="text-sm font-bold leading-normal tracking-[0.015em]">Public Wall</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-[#4c4c9a] dark:text-gray-400 pb-[13px] pt-4 flex-1 relative" href="#">
+<p class="text-sm font-bold leading-normal tracking-[0.015em]">Admin Approval</p>
+<span class="absolute top-3 right-4 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white font-bold">3</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Scrollable Content -->
+<div class="flex-1 overflow-y-auto">
+<!-- Section Header -->
+<div class="flex justify-between items-center px-4 pt-6 pb-2">
+<h3 class="text-[#0d0d1b] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">Recent Activity</h3>
+<span class="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded-full uppercase tracking-wider">Live</span>
+</div>
+<!-- Public Post 1 (Card) -->
+<div class="p-4 @container">
+<div class="flex flex-col items-stretch justify-start rounded-xl @xl:flex-row @xl:items-start shadow-sm bg-white dark:bg-[#1a1a35] overflow-hidden">
+<div class="w-full bg-center bg-no-repeat aspect-video bg-cover" data-alt="Keynote speaker on large stage" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuACNjFR1IOiMh4blfXau4URzyde3ul6iIvkkCN7_GRjJjMtIdRM_f-hs664ni7G9vCt2ZHQpy4gO5mJBIjyGdFg7sZyHFX15Z5IQXx55wwd3D6omrXb7VqSywRqIBPJl7jGwVMSDJ-pD6x73caj_nLrW3JCEhgCl-gkuF_8NLhWKkl8tIpBDqdpd5zg0zBJ_TPjW70bynm2PrzLFz3fEbqhgvBaXGSfx5yBujkHxAynqyNtxXN7aZY9pVnQ_2ozEMNGvuou1gbJP-k");'></div>
+<div class="flex w-full min-w-72 grow flex-col items-stretch justify-center gap-1 p-4">
+<div class="flex items-center gap-2 mb-1">
+<div class="size-8 rounded-full bg-cover" data-alt="Dr Sarah Jenkins avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA8exARHi5rZ-esK1Ak4vNs0t37iwWpIBeRy_53HSyqUMokNKnmRsuzT1YHuG4umglC8BraDY0p2WFoAlYUW3OJMYCpPpJCnlX0eDl2-k-onOnOn5ucRYBfLE9Ob-gi1oC0TxNtPL9ufp53tljdZR6XTZKpYUJExuY1yZVbSoMCxf70lBoiwoN9X6Dwoz8hb6oPT2m1frGcDBDbwIZDR57hbsSwfHBdckkijzmEzunBhnIRbaVMTh9RM9WfWcwO0K-Dcgy6WKVHvsY");'></div>
+<div>
+<p class="text-[#0d0d1b] dark:text-white text-sm font-bold leading-none">Dr. Sarah Jenkins</p>
+<p class="text-[#4c4c9a] dark:text-gray-400 text-[11px] font-normal">10 mins ago</p>
+</div>
+</div>
+<p class="text-[#0d0d1b] dark:text-gray-200 text-sm font-normal leading-relaxed mb-3">
+                            The keynote session on oncology innovations was truly inspiring! Great to see everyone here. #MerckKGAA #Innovation
+                        </p>
+<div class="flex items-center justify-between border-t border-gray-100 dark:border-white/5 pt-3">
+<!-- Reaction Bar Component -->
+<div class="flex gap-2">
+<div class="flex items-center justify-center gap-1.5 py-1 pr-3">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<p class="text-[#4c4c9a] dark:text-gray-400 text-[13px] font-bold">24</p>
+</div>
+<div class="flex items-center justify-center gap-1.5 py-1 px-3">
+<span class="material-symbols-outlined text-[#4c4c9a] dark:text-gray-400 text-xl">chat_bubble</span>
+<p class="text-[#4c4c9a] dark:text-gray-400 text-[13px] font-bold">5</p>
+</div>
+</div>
+<button class="flex items-center justify-center rounded-lg h-8 px-4 bg-primary text-white text-xs font-bold leading-normal">
+<span class="truncate">Share</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section Header (Moderation) -->
+<div class="mt-4 bg-primary/5 border-y border-primary/10">
+<h3 class="text-[#0d0d1b] dark:text-white text-base font-bold leading-tight tracking-[-0.015em] px-4 py-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">admin_panel_settings</span>
+                    Pending Moderation (3)
+                </h3>
+</div>
+<!-- Admin Approval Card 1 -->
+<div class="p-4 @container opacity-95">
+<div class="flex flex-col items-stretch justify-start rounded-xl shadow-md bg-white dark:bg-[#1a1a35] border-l-4 border-amber-400 overflow-hidden">
+<div class="flex w-full min-w-72 grow flex-col items-stretch justify-center gap-1 p-4">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<div class="size-8 rounded-full bg-cover" data-alt="Marcus Thorne avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA6cR6kWwEcUDa329C-1f6l9mI-fjt_c5-C69yfM0fWiNd0m_dJQfXg7ACXI0gLsMBIV6KrIfxi9UOhDmChoZqsfvAawynzZ0eg1mCqtnIcGEb8Iju43fe_6o1g8g9NNQAILg8MVBcvgcomP79XNKfi-K8axPaTwOR80QX6ZfMRmXSSz3Gn7Tj0Sh-hR01sGKuq1cq0P_2lbFqRbzNoOq6EhUl_KNR9lsotspceiC5v_mwBmXXMu7F6OmGs8xv3q-ABOfbRQcpFZoc");'></div>
+<div>
+<p class="text-[#0d0d1b] dark:text-white text-sm font-bold leading-none">Marcus Thorne</p>
+<p class="text-[#4c4c9a] dark:text-gray-400 text-[11px] font-normal">Just now</p>
+</div>
+</div>
+<span class="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold uppercase">Pending</span>
+</div>
+<p class="text-[#0d0d1b] dark:text-gray-200 text-sm font-normal leading-relaxed mb-4">
+                            Check out this amazing view from the breakout lounge! Perfect for networking. 
+                        </p>
+<div class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg mb-4" data-alt="Modern networking lounge area" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCf_KuU7DILPOR1OEdwRJnmyJ_G2duSfPNv4havsLalMD0vracwr24nw9FmBBVBSjEXmXtewN5S97Zky5ur5Jz0fj9rBxi4msGGoZa588xJdY7Nebrf6Ln8USsgqsqUxjejS-ldWiF165vfzfUJudILfAepLMQcOBD9wBYoFNRGWE0SqesqV_0WSAkeWtExrsi8rFZjhBQF3qhdr09IOgrn_2BVoViQPIP9T8DDfKOlB1V8GXVqWaI7xLpB54DG8M_bY7BxfxWR2Ek");'></div>
+<!-- Approval Action Buttons -->
+<div class="flex gap-3">
+<button class="flex-1 flex items-center justify-center gap-2 rounded-xl h-11 bg-primary text-white text-sm font-bold transition-all active:scale-95 shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined text-base">check_circle</span>
+                                Approve
+                            </button>
+<button class="flex-1 flex items-center justify-center gap-2 rounded-xl h-11 bg-gray-100 dark:bg-white/5 text-[#4c4c9a] dark:text-gray-400 text-sm font-bold transition-all active:scale-95">
+<span class="material-symbols-outlined text-base">cancel</span>
+                                Decline
+                            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Public Post 2 (Text only) -->
+<div class="p-4 pt-0 @container">
+<div class="flex flex-col items-stretch justify-start rounded-xl shadow-sm bg-white dark:bg-[#1a1a35] p-4">
+<div class="flex items-center gap-2 mb-2">
+<div class="size-8 rounded-full bg-cover" data-alt="Elena Rodriguez avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA_svs-UEhmGRSxIR-IPrujYisz2gJSKDAXSYQh2OkG071M9g-qAqONR109Au_HD3is-yNNy2LAchRShOLlYxPVLRLvh83jK5iSAlE_iOvym_K4uTtZo9HjGDSVEAan3EpOKFYujKNznjt_sVsED7zYXjI025Q82BAzGr60oWtDPvD5dD73QP6NYOGvOWh8ttf8iM_E610XqnCkaslVDhfeanopabREWCU3pKbPYFtP-ktvVeqi5pcLXMQ_lvhwUrxBCJv9LJlnicc");'></div>
+<div>
+<p class="text-[#0d0d1b] dark:text-white text-sm font-bold leading-none">Elena Rodriguez</p>
+<p class="text-[#4c4c9a] dark:text-gray-400 text-[11px] font-normal">45 mins ago</p>
+</div>
+</div>
+<p class="text-[#0d0d1b] dark:text-gray-200 text-sm font-normal leading-relaxed">
+                        Looking forward to the R&amp;D workshop at 2 PM. Who else is going? 👋
+                    </p>
+<div class="flex items-center gap-4 mt-4 text-[#4c4c9a] dark:text-gray-400">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-xl">favorite</span>
+<span class="text-xs font-bold">12</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-xl">chat_bubble</span>
+<span class="text-xs font-bold">2</span>
+</div>
+</div>
+</div>
+</div>
+<div class="h-24"></div>
+</div>
+<!-- Floating Action Button -->
+<button class="fixed bottom-6 right-6 flex items-center justify-center size-14 rounded-full bg-primary text-white shadow-xl shadow-primary/40 active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+<!-- Bottom iOS-style Nav (Context only) -->
+<div class="sticky bottom-0 w-full bg-white/90 dark:bg-background-dark/90 backdrop-blur-md border-t border-[#cfcfe7] dark:border-white/10 px-6 py-2 pb-6 flex justify-between items-center">
+<div class="flex flex-col items-center gap-1">
+<span class="material-symbols-outlined text-primary">home</span>
+<span class="text-[10px] font-bold text-primary">Home</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<span class="material-symbols-outlined text-gray-400">calendar_today</span>
+<span class="text-[10px] font-medium text-gray-400">Agenda</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<span class="material-symbols-outlined text-gray-400">group</span>
+<span class="text-[10px] font-medium text-gray-400">Attendees</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<span class="material-symbols-outlined text-gray-400">qr_code_scanner</span>
+<span class="text-[10px] font-medium text-gray-400">Scan</span>
+</div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,645 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EventVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum RegistrationStatus {
+  PENDING      // Waiting for admin approval
+  CONFIRMED    // Approved by admin
+  WAITLISTED   // Event full, on waitlist
+  CANCELLED    // Rejected or cancelled
+  CHECKED_IN   // Attended event
+}
+
+enum PostStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+enum EmailVerificationType {
+  REGISTRATION
+  PASSWORD_RESET
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  username      String    @unique
+  firstName     String?
+  lastName      String?
+  password      String?   // Nullable for OAuth-only users
+  emailVerifiedAt DateTime?
+  role          UserRole  @default(USER)
+
+  // OAuth fields
+  image         String?
+  googleId      String?   @unique
+
+  // Professional info (for registration)
+  company       String?
+  department    String?
+  designation   String?
+  specialization String?
+  experienceYears Int?
+
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  registrations Registration[]
+  checkedInRegistrations Registration[] @relation("CheckedInBy")
+  refreshTokens RefreshToken[]
+  accounts      Account[]
+  sessions      Session[]
+  posts         Post[]
+  moderatedPosts Post[]   @relation("ModeratedPosts")
+  reactions     Reaction[]
+  comments      Comment[]
+  feedback      Feedback[]
+  hotelAssignments HotelAssignment[]
+  travelInfo    TravelInfo[]
+  privacySettings UserPrivacySettings?
+  notifications Notification[]
+  notificationPreferences NotificationPreferences?
+
+  @@index([email])
+  @@index([googleId])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model EmailVerification {
+  id        String   @id @default(cuid())
+  email     String
+  otp       String
+  type      EmailVerificationType @default(REGISTRATION)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([expiresAt])
+  @@index([type])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+}
+
+model Event {
+  id          String           @id @default(cuid())
+  title       String
+  slug        String           @unique
+  description String           @db.Text
+  startTime   DateTime
+  endTime     DateTime
+  timezone    String           @default("UTC")
+  venue       String
+  latitude    Float?
+  longitude   Float?
+  capacity    Int
+  bannerPath  String?
+  status      EventStatus      @default(DRAFT)
+  visibility  EventVisibility  @default(PUBLIC)
+
+  // Venue relation
+  venueId     String?
+  venueModel  Venue?           @relation(fields: [venueId], references: [id])
+
+  // Social feed settings
+  enableFeed  Boolean          @default(false)
+  requirePostModeration Boolean @default(true)
+
+  // Feedback settings
+  enableFeedback Boolean       @default(false)
+
+  // Registration settings
+  requireApproval Boolean      @default(false)
+  registrationDeadline DateTime?
+  enableWaitlist Boolean       @default(true)
+  customFields Json?           // Custom registration form fields
+
+  // Timestamps
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  // Relations
+  registrations Registration[]
+  tags          EventTag[]
+  posts         Post[]
+  feedback      Feedback[]
+  highlight     EventHighlight?
+  scheduleItems ScheduleItem[]
+  tracks        Track[]
+  hotelAssignments HotelAssignment[]
+  travelInfo    TravelInfo[]
+  notifications Notification[]
+  surveys       Survey[]
+
+  @@index([slug])
+  @@index([status])
+  @@index([startTime])
+  @@index([venueId])
+}
+
+model Registration {
+  id          String             @id @default(cuid())
+  userId      String
+  eventId     String
+  status      RegistrationStatus @default(CONFIRMED)
+  qrToken     String             @unique @default(uuid())
+  checkedInAt DateTime?
+  checkedInBy String?
+
+  // Timestamps
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  // Relations
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event       Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  checkedInByUser User?          @relation("CheckedInBy", fields: [checkedInBy], references: [id])
+
+  @@unique([userId, eventId])
+  @@index([qrToken])
+  @@index([eventId])
+  @@index([userId])
+}
+
+model Tag {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  slug      String     @unique
+  createdAt DateTime   @default(now())
+
+  events    EventTag[]
+
+  @@index([slug])
+}
+
+model EventTag {
+  eventId   String
+  tagId     String
+
+  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tag       Tag        @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, tagId])
+}
+
+model Venue {
+  id              String   @id @default(cuid())
+  name            String
+  address         String
+  city            String
+  state           String
+  zipCode         String
+  country         String   @default("USA")
+  latitude        Float?
+  longitude       Float?
+  capacity        Int?
+  description     String?  @db.Text
+  amenities       Json?    // Array of amenity objects
+  parking         String?  @db.Text
+  publicTransport String?  @db.Text
+  contactEmail    String?
+  contactPhone    String?
+  images          Json?    // Array of image URLs
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  events          Event[]
+
+  @@index([city])
+}
+
+model Post {
+  id            String     @id @default(cuid())
+  eventId       String
+  event         Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content       String     @db.Text
+  imageUrl      String?
+  status        PostStatus @default(PENDING)
+  moderatedBy   String?
+  moderator     User?      @relation("ModeratedPosts", fields: [moderatedBy], references: [id])
+  moderatedAt   DateTime?
+  declineReason String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  reactions     Reaction[]
+  comments      Comment[]
+
+  @@index([eventId, status])
+  @@index([userId])
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   @default("like") // like, love, etc.
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+  @@index([postId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postId])
+}
+
+model Feedback {
+  id               String   @id @default(cuid())
+  eventId          String
+  event            Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  overallRating    Int      // 1-5 stars
+  contentRating    Int?
+  venueRating      Int?
+  networkingRating Int?
+  comments         String?  @db.Text
+  suggestions      String?  @db.Text
+  wouldRecommend   Boolean?
+  createdAt        DateTime @default(now())
+
+  @@unique([eventId, userId])
+  @@index([eventId])
+}
+
+model SiteSettings {
+  id           String   @id @default(cuid())
+  siteName     String   @default("Event Management System")
+  logoUrl      String?
+  primaryColor String   @default("#503291")
+  accentColor  String   @default("#9a78d6")
+  fontFamily   String   @default("Manrope")
+
+  // Homepage settings
+  heroTitle      String  @default("Upcoming Events")
+  heroSubtitle   String  @default("Discover and register for events")
+  showStats      Boolean @default(true)
+  showHighlights Boolean @default(true)
+
+  // Email settings
+  smtpHost     String?
+  smtpPort     Int?
+  smtpUser     String?
+  smtpPassword String? @db.Text
+  fromEmail    String?
+  fromName     String?
+
+  updatedAt DateTime @updatedAt
+}
+
+model EventHighlight {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title     String   // Custom title for highlight
+  subtitle  String
+  imagePath String
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([order])
+}
+
+model Track {
+  id          String   @id @default(cuid())
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name        String   // e.g., "AI & Machine Learning", "Web Development"
+  slug        String   // Unique within event
+  description String?  @db.Text
+  color       String?  // Hex color for UI (e.g., "#FF5733")
+  icon        String?  // Icon identifier
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  scheduleItems ScheduleItemTrack[]
+
+  @@unique([eventId, slug])
+  @@index([eventId])
+  @@index([slug])
+  @@index([order])
+}
+
+// Junction table for many-to-many relationship between ScheduleItem and Track
+model ScheduleItemTrack {
+  scheduleItemId String
+  trackId        String
+
+  scheduleItem   ScheduleItem @relation(fields: [scheduleItemId], references: [id], onDelete: Cascade)
+  track          Track        @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@id([scheduleItemId, trackId])
+  @@index([scheduleItemId])
+  @@index([trackId])
+}
+
+model ScheduleItem {
+  id          String   @id @default(cuid())
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?  @db.Text
+
+  // Session details
+  speaker     String?  // Primary speaker name (legacy, use speakers array in JSON for multiple)
+  speakers    Json?    // Array of speaker objects: [{ name, title, bio, photo }]
+  startTime   DateTime
+  endTime     DateTime
+  location    String?  // Room/hall name
+  type        String?  // Session type: keynote, workshop, panel, talk, break, networking
+
+  // Categorization - Many-to-Many relationship with Track
+  tracks      ScheduleItemTrack[]  // Multiple tracks per session
+  tags        Json?    // Array of tag strings for filtering
+
+  // Metadata
+  difficultyLevel String? // beginner, intermediate, advanced
+  targetAudience  String? // developers, managers, students, general
+  capacity        Int?    // Max attendees for workshops
+  prerequisites   String? @db.Text // What attendees should know
+  materials       Json?   // Array of material objects: [{ title, url, type }]
+  recordingUrl    String? // Post-event recording link
+  slidesUrl       String? // Presentation slides link
+
+  // Display
+  order       Int      @default(0)
+  isHighlight Boolean  @default(false) // Featured/highlighted session
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([eventId])
+  @@index([order])
+  @@index([startTime])
+  @@index([type])
+}
+
+model Hotel {
+  id              String            @id @default(cuid())
+  name            String
+  address         String
+  city            String
+  state           String?
+  country         String            @default("USA")
+  roomCount       Int?              // Total number of rooms
+  checkInDate     DateTime?
+  checkOutDate    DateTime?
+  contactEmail    String?
+  contactPhone    String?
+  imageUrl        String?
+  description     String?           @db.Text
+  amenities       Json?             // Array of amenities
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  assignments     HotelAssignment[]
+
+  @@index([city])
+}
+
+model HotelAssignment {
+  id              String   @id @default(cuid())
+  userId          String
+  eventId         String
+  hotelId         String
+  roomNumber      String?
+  checkInDate     DateTime
+  checkOutDate    DateTime
+  specialRequests String?  @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event           Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  hotel           Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@index([userId])
+  @@index([eventId])
+  @@index([hotelId])
+}
+
+model TravelInfo {
+  id                String   @id @default(cuid())
+  userId            String
+  eventId           String
+  arrivalDateTime   DateTime?
+  arrivalFlight     String?
+  departureDateTime DateTime?
+  departureFlight   String?
+  transportMode     String?  // flight, train, car, bus, other
+  notes             String?  @db.Text
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event             Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@index([userId])
+  @@index([eventId])
+}
+
+model UserPrivacySettings {
+  id                      String   @id @default(cuid())
+  userId                  String   @unique
+  profileVisibility       String   @default("PUBLIC") // PUBLIC, REGISTERED_ONLY, PRIVATE
+  showEmailToAttendees    Boolean  @default(false)
+  showCompanyToAttendees  Boolean  @default(true)
+  allowMessaging          Boolean  @default(true)
+  analyticsOptOut         Boolean  @default(false)
+  marketingEmailsOptOut   Boolean  @default(false)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String   // event_reminder, registration_confirmed, post_liked, comment_added, admin_announcement
+  title       String
+  message     String   @db.Text
+  link        String?
+  read        Boolean  @default(false)
+  readAt      DateTime?
+  imageUrl    String?
+  eventId     String?
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event       Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([userId, read])
+  @@index([createdAt])
+}
+
+model NotificationPreferences {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  emailNotifications    Boolean  @default(true)
+  pushNotifications     Boolean  @default(true)
+  smsNotifications      Boolean  @default(false)
+  eventReminders        Boolean  @default(true)
+  socialUpdates         Boolean  @default(true)
+  adminAnnouncements    Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Survey {
+  id          String   @id @default(cuid())
+  eventId     String
+  title       String
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  isAnonymous Boolean  @default(false)
+  closesAt    DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  questions   SurveyQuestion[]
+  responses   SurveyResponse[]
+
+  @@index([eventId])
+  @@index([isActive])
+}
+
+model SurveyQuestion {
+  id          String   @id @default(cuid())
+  surveyId    String
+  questionText String  @db.Text
+  questionType String  // text, textarea, radio, checkbox, rating, scale
+  options     Json?    // Array of options for radio/checkbox
+  isRequired  Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  survey      Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  answers     SurveyAnswer[]
+
+  @@index([surveyId])
+  @@index([order])
+}
+
+model SurveyResponse {
+  id          String   @id @default(cuid())
+  surveyId    String
+  userId      String?  // Nullable for anonymous surveys
+  submittedAt DateTime @default(now())
+
+  survey      Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  answers     SurveyAnswer[]
+
+  @@index([surveyId])
+  @@index([userId])
+}
+
+model SurveyAnswer {
+  id          String   @id @default(cuid())
+  responseId  String
+  questionId  String
+  answerText  String?  @db.Text
+  answerValue Json?    // For checkbox arrays or numeric values
+
+  response    SurveyResponse @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  question    SurveyQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([responseId])
+  @@index([questionId])
+}
